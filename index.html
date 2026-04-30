@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cards For You | Mahnoor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --light-pink: #ffe5ec;
+        --dark-red: #b0415e; 
+        --accent-red: #d12d44;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+        margin: 0;
+        font-family: 'Poppins', sans-serif;
+        background-color: var(--light-pink);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        overflow: hidden;
+        position: relative;
+    }
+
+    /* Floating Hearts Background */
+    .hearts-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+    .heart-float { position: absolute; color: rgba(176, 65, 94, 0.2); font-size: 20px; animation: float 10s linear infinite; bottom: -50px; }
+    @keyframes float { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; } }
+
+    /* Animation: Smooth Pop In */
+    @keyframes cardPop {
+        0% { opacity: 0; transform: scale(0.9) translateY(30px); }
+        100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .page {
+        display: none;
+        width: 95%;
+        max-width: 900px;
+        height: 560px;
+        background: white;
+        border-radius: 25px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+        text-align: center;
+        padding: 30px;
+        position: relative;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 1;
+    }
+
+    .active { display: flex; animation: cardPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+    .red-page { background-color: var(--dark-red) !important; color: white !important; }
+
+    .cursive-title { font-family: 'Dancing Script', cursive; font-size: 5rem; color: #b0415e; margin: 0; }
+    .sub-text { font-family: 'Dancing Script', cursive; font-size: 2.5rem; }
+
+    /* Buttons */
+    .btn-next {
+        background: var(--accent-red); color: white; border: none; padding: 12px 45px;
+        border-radius: 30px; font-size: 1.1rem; font-weight: bold; cursor: pointer; margin-top: 25px;
+        transition: 0.3s; box-shadow: 0 5px 15px rgba(209, 45, 68, 0.3);
+    }
+    .btn-next:hover { transform: scale(1.05); background: #902035; }
+
+    .back-btn {
+        position: absolute; bottom: 20px; right: 30px; background: white; border: none;
+        padding: 6px 18px; border-radius: 6px; font-weight: bold; cursor: pointer; color: #333;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.2s;
+    }
+    .back-btn:hover { background: #f1f1f1; }
+
+    /* Grid */
+    .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 85%; }
+    .envelope-card {
+        background: var(--dark-red); height: 120px; border-radius: 12px; cursor: pointer;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        color: white; transition: 0.3s; position: relative;
+    }
+    .envelope-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+    .envelope-card::after { content: ''; width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; top: 10px; }
+    .env-label { margin-top: 35px; font-weight: 500; font-size: 1.1rem; border-bottom: 2px solid white; }
+
+    /* Card 1 Frame */
+    .camera-frame {
+        width: 260px; height: 320px; background: #fff; padding: 10px 10px 45px 10px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3); transform: rotate(-2deg);
+    }
+    .camera-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Card 3 - Memories */
+    .card3-content { display: flex; align-items: center; justify-content: space-around; width: 100%; padding: 0 20px; }
+    .bear-pic { width: 230px; border-radius: 10px; }
+    .heart-grid-large {
+        display: grid; grid-template-columns: repeat(5, 75px); grid-template-rows: repeat(4, 75px);
+        gap: 8px; justify-content: center;
+    }
+    .hp-large { width: 75px; height: 75px; object-fit: cover; border-radius: 6px; border: 2px solid white; }
+    .p1 { grid-area: 1/2; } .p2 { grid-area: 1/4; }
+    .p3 { grid-area: 2/1; } .p4 { grid-area: 2/3; } .p5 { grid-area: 2/5; }
+    .p6 { grid-area: 3/2; } .p7 { grid-area: 3/4; }
+    .p8 { grid-area: 4/3; }
+
+    /* Card 4 - Drawing Layout */
+    .sorry-white-box {
+        background: white; color: #333; padding: 30px; border-radius: 15px;
+        max-width: 85%; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+    .sorry-png-top { width: 180px; margin-bottom: 15px; z-index: 2; }
+
+    /* Gift Overlay */
+    .gift-icon { width: 75px; cursor: pointer; animation: bounce 2s infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    .overlay {
+        display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background: white; z-index: 10; padding: 30px; border-radius: 25px; color: #333;
+        flex-direction: column; justify-content: center; align-items: center;
+    }
+
+    #music-toggle {
+        position: fixed; top: 20px; left: 20px; background: white; border: none;
+        border-radius: 50%; width: 40px; height: 40px; cursor: pointer;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1); z-index: 100; font-size: 18px;
+    }
+</style>
+</head>
+<body onclick="startMusic()">
+<div class="hearts-bg" id="hearts-bg"></div>
+
+<button id="music-toggle" onclick="toggleMusic(event)">⏸️</button>
+<audio id="bg-music" loop>
+    <source src="saiyaara.mp3" type="audio/mpeg">
+</audio>
+
+<!-- 1: FRONT PAGE -->
+<div id="front" class="page active">
+    <div style="display:flex; align-items:center; width:100%; justify-content:space-around; flex-wrap: wrap;">
+        <img src="tulips.png" alt="Tulips" style="width: 300px;">
+        <div>
+            <h1 class="cursive-title">Cards<br>For You</h1>
+            <p style="color: #666; font-weight: 300;">Hi Mahnoor, I have something for you...</p>
+        </div>
+    </div>
+    <button class="btn-next" onclick="showPage('selection')">OPEN BOX</button>
+</div>
+
+<!-- 2: SELECTION PAGE -->
+<div id="selection" class="page">
+    <h2 class="sub-text" style="color: var(--dark-red); margin-top: 0;">Pick a card, Mahnoor</h2>
+    <div class="grid-container">
+        <div class="envelope-card" onclick="showPage('card1')"><span class="env-label">For You</span></div>
+        <div class="envelope-card" onclick="showPage('card2')"><span class="env-label">A Surprise</span></div>
+        <div class="envelope-card" onclick="showPage('card3')"><span class="env-label">Memories</span></div>
+        <div class="envelope-card" onclick="showPage('card4')"><span class="env-label">A Note</span></div>
+    </div>
+</div>
+
+<!-- 3: CARD 1 (Red - main.png) -->
+<div id="card1" class="page red-page">
+    <h2 class="sub-text">Missing you...</h2>
+    <div class="camera-frame">
+        <img src="main.png" alt="Photo">
+    </div>
+    <button class="back-btn" onclick="showPage('selection')">BACK</button>
+</div>
+
+<!-- 4: CARD 2 (White) -->
+<div id="card2" class="page">
+    <h2 class="sub-text" style="color: #444; margin-top: 0;">To my favourite girl</h2>
+    <img src="cat.png" style="width:150px;">
+    <h3 style="font-weight:400; font-size:1.5rem; margin: 10px 0; color: #444;">I Love you the mostest, Mahnoor</h3>
+    
+    <div style="margin-top: 15px;">
+        <img src="gift.png" class="gift-icon" onclick="toggleOverlay(true)">
+        <p style="font-size:0.8rem; color: #888; font-weight: 600;">Open me</p>
+    </div>
+
+    <div id="awardOverlay" class="overlay">
+        <div style="border: 3px dashed #b0415e; padding: 25px; border-radius: 20px; text-align: center; width: 90%;">
+            <p style="font-weight:bold; margin:0; letter-spacing: 1.5px; color: #666; font-size: 0.8rem;">#1 MOST CUTE HUMAN BEING ON THIS PLANET</p>
+            <h2 style="font-family:'Dancing Script', cursive; color:#b0415e; font-size: 3.5rem; margin: 15px 0;">This Award goes to you</h2>
+            <p style="font-size: 1.1rem; line-height: 1.6; color: #333;">Thank you for loving me the way you do, for supporting me on my good days and standing by me on my bad ones. Your care, patience, and presence mean more to me than I can ever put into words.<br><br>
+                              If I make you smile, feel proud, or feel loved even a little, then I'm happy because that's all I ever want to do. Please know that I carry your love with me everywhere I go, and I'm endlessly grateful to have you in my life.</p>
+        </div>
+        <button class="btn-next" style="color:white; padding: 10px 40px;" onclick="toggleOverlay(false)">BACK</button>
+    </div>
+    <button class="back-btn" onclick="showPage('selection')">BACK</button>
+</div>
+
+<!-- 5: CARD 3 (Red - Memories) -->
+<div id="card3" class="page red-page">
+    <h2 class="sub-text">Our Memories</h2>
+    <div class="card3-content">
+        <img src="bear_love.png" class="bear-pic">
+        <div class="heart-grid-large">
+            <div class="p1"><img src="pic1.jpg" class="hp-large"></div>
+            <div class="p2"><img src="pic2.jpg" class="hp-large"></div>
+            <div class="p3"><img src="pic3.jpg" class="hp-large"></div>
+            <div class="p4"><img src="pic4.jpg" class="hp-large"></div>
+            <div class="p5"><img src="pic5.jpg" class="hp-large"></div>
+            <div class="p6"><img src="pic6.jpg" class="hp-large"></div>
+            <div class="p7"><img src="pic7.jpg" class="hp-large"></div>
+            <div class="p8"><img src="pic8.jpg" class="hp-large"></div>
+        </div>
+    </div>
+    <h3 style="font-family:'Playfair Display'; font-style:italic; margin-top:15px; font-size: 1.1rem;">Every piece of my heart belongs to you.</h3>
+    <button class="back-btn" onclick="showPage('selection')">BACK</button>
+</div>
+
+<!-- 6: CARD 4 (Red Background + White Box with Layout Fix) -->
+<div id="card4" class="page red-page">
+    <!-- PNG on Red Background -->
+    <img src="sorry.png" class="sorry-png-top" alt="Sorry PNG">
+    
+    <!-- White Box Below -->
+    <div class="sorry-white-box">
+        <h2 class="cursive-title" style="color:var(--dark-red); font-size: 2.8rem; margin: 0;">I'm so sorry, Mahnoor</h2>
+        <p style="font-size: 0.95rem; line-height: 1.7; margin-top: 15px; color: #444; font-weight: 400;">
+            I'm sorry for the times I hurt you, for the times I lied to you and for every other reason you're so angry at me. I know my apologies don't mean much right now, but I promise to try my best to be better for you in the future. You deserve the world.
+        </p>
+    </div>
+    <button class="back-btn" onclick="showPage('selection')">BACK</button>
+</div>
+
+<script>
+    const music = document.getElementById('bg-music');
+    let musicStarted = false;
+
+    function startMusic() {
+        if (!musicStarted) {
+            music.play().catch(e => console.log("Music ready"));
+            musicStarted = true;
+            document.getElementById('music-toggle').innerHTML = "⏸️";
+        }
+    }
+
+    function showPage(id) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        startMusic();
+    }
+
+    function toggleOverlay(show) {
+        document.getElementById('awardOverlay').style.display = show ? 'flex' : 'none';
+    }
+
+    function toggleMusic(event) {
+        event.stopPropagation();
+        if (music.paused) {
+            music.play();
+            document.getElementById('music-toggle').innerHTML = "⏸️";
+        } else {
+            music.pause();
+            document.getElementById('music-toggle').innerHTML = "🎵";
+        }
+    }
+
+    function createHearts() {
+        const container = document.getElementById('hearts-bg');
+        for (let i = 0; i < 15; i++) {
+            const heart = document.createElement('div');
+            heart.className = 'heart-float';
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDelay = Math.random() * 8 + 's';
+            container.appendChild(heart);
+        }
+    }
+    createHearts();
+</script>
+</body>
+</html>
